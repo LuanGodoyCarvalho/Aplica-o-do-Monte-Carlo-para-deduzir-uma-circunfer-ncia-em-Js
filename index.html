@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Método de Monte Carlo</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #0d6efd, #6f42c1);
+      min-height: 100vh;
+      color: #fff;
+    }
+
+    .main-card {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      border: none;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    }
+
+    canvas {
+      background: #ffffff;
+      border-radius: 15px;
+      width: 100%;
+      max-width: 500px;
+      height: auto;
+      border: 4px solid #f8f9fa;
+    }
+
+    .stat-box {
+      background: rgba(255,255,255,0.15);
+      border-radius: 15px;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .badge-custom {
+      font-size: 1rem;
+      padding: 10px 15px;
+      border-radius: 12px;
+    }
+
+    .footer-note {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    .section-title {
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .btn-custom {
+      border-radius: 12px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container py-5">
+    <div class="text-center mb-4">
+      <h1 class="fw-bold">Simulação do Método de Monte Carlo</h1>
+      <p class="lead">Estimativa visual do valor de π com pontos aleatórios</p>
+    </div>
+
+    <div class="card main-card p-4">
+      <div class="row g-4 align-items-center">
+        
+        <div class="col-lg-5">
+          <h3 class="section-title">Configurações</h3>
+          
+          <label for="numPoints" class="form-label">Quantidade de pontos</label>
+          <input type="number" id="numPoints" class="form-control mb-3" value="1000" min="100" max="50000">
+
+          <div class="d-grid gap-2">
+            <button class="btn btn-warning btn-custom" onclick="runSimulation()">Executar Simulação</button>
+            <button class="btn btn-light btn-custom" onclick="resetSimulation()">Limpar Tela</button>
+          </div>
+
+          <hr class="border-light my-4">
+
+          <div class="stat-box mb-3">
+            <h5>Pontos no círculo</h5>
+            <span id="insidePoints" class="badge bg-success badge-custom">0</span>
+          </div>
+
+          <div class="stat-box mb-3">
+            <h5>Total de pontos</h5>
+            <span id="totalPoints" class="badge bg-primary badge-custom">0</span>
+          </div>
+
+          <div class="stat-box mb-3">
+            <h5>Valor estimado de π</h5>
+            <span id="piEstimate" class="badge bg-danger badge-custom">0</span>
+          </div>
+
+          <div class="stat-box">
+            <h5>Erro absoluto</h5>
+            <span id="errorValue" class="badge bg-dark badge-custom">0</span>
+          </div>
+        </div>
+
+        <div class="col-lg-7 text-center">
+          <canvas id="canvas" width="500" height="500"></canvas>
+          <p class="mt-3 footer-note">
+            Pontos verdes = dentro do círculo | Pontos vermelhos = fora do círculo
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 p-4 rounded-4" style="background: rgba(255,255,255,0.12);">
+      <h3 class="fw-bold">Explicação da simulação</h3>
+      <p class="mb-2">
+        O quadrado possui área 4 e o círculo inscrito possui área π. Assim:
+      </p>
+      <p class="fs-5 text-warning fw-bold">
+        π ≈ 4 × (pontos dentro do círculo / total de pontos)
+      </p>
+      <p>
+        Quanto maior a quantidade de pontos gerados aleatoriamente, melhor tende a ser a aproximação.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    function drawBase() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(0, 0, canvas.width, canvas.height);
+
+      ctx.beginPath();
+      ctx.arc(250, 250, 250, 0, Math.PI * 2);
+      ctx.strokeStyle = "#0d6efd";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    function runSimulation() {
+      drawBase();
+
+      const numPoints = parseInt(document.getElementById("numPoints").value);
+      let inside = 0;
+
+      for (let i = 0; i < numPoints; i++) {
+        const x = Math.random() * 2 - 1;
+        const y = Math.random() * 2 - 1;
+
+        const canvasX = (x + 1) * 250;
+        const canvasY = (1 - y) * 250;
+
+        const distance = x * x + y * y;
+
+        if (distance <= 1) {
+          inside++;
+          ctx.fillStyle = "rgba(25, 135, 84, 0.8)";
+        } else {
+          ctx.fillStyle = "rgba(220, 53, 69, 0.8)";
+        }
+
+        ctx.beginPath();
+        ctx.arc(canvasX, canvasY, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const pi = 4 * (inside / numPoints);
+      const error = Math.abs(Math.PI - pi);
+
+      document.getElementById("insidePoints").textContent = inside;
+      document.getElementById("totalPoints").textContent = numPoints;
+      document.getElementById("piEstimate").textContent = pi.toFixed(6);
+      document.getElementById("errorValue").textContent = error.toFixed(6);
+    }
+
+    function resetSimulation() {
+      drawBase();
+      document.getElementById("insidePoints").textContent = "0";
+      document.getElementById("totalPoints").textContent = "0";
+      document.getElementById("piEstimate").textContent = "0";
+      document.getElementById("errorValue").textContent = "0";
+    }
+
+    drawBase();
+  </script>
+</body>
+</html>
